@@ -8,7 +8,7 @@ stage = Path(tempfile.mkdtemp(prefix="package-",dir=root))
 payload = stage / "Payload"
 app = payload / "LiveContainer.app"
 embedded = app / "Frameworks/SideStoreApp.framework"
-name = "LiveContainer-SideStore-3.8.18-zh.2.ipa"
+name = "LiveContainer-SideStore-3.8.18-zh.3.ipa"
 def run(*args, cwd=stage):
     subprocess.run([str(s) for s in args], cwd=cwd, check=True)
 

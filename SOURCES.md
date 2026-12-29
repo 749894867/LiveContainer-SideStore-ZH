@@ -1,6 +1,6 @@
-# v3.8.18-zh.2 对应源码与重建方法
+# v3.8.18-zh.3 对应源码与重建方法
 
-下载同一 [GitHub Release](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2) 的 **Corresponding-Source-3.8.18-zh.2.tar.gz**。这个附件包含修改后的应用源码、编译依赖源码、脚本、许可证及 Rust 来源索引。GitHub 自动生成的 Source code 归档只包含补丁仓库。
+下载同一 [GitHub Release](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.3) 的 **Corresponding-Source-3.8.18-zh.3.tar.gz**。这个附件包含修改后的应用源码、编译依赖源码、脚本、许可证及 Rust 来源索引。GitHub 自动生成的 Source code 归档只包含补丁仓库。
 
 ## 从锁定版本重建
 

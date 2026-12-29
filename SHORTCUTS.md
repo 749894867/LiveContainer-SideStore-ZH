@@ -38,10 +38,13 @@
 
 | 现象 | 建议 |
 | --- | --- |
+| 提示会话已过期 | 在内置 SideStore 用原自签账户亲自登录，然后手动续签确认。无需删除证书或快捷指令 |
 | 没有新的续签记录 | 检查定时是否启用、Wi-Fi 名称是否有值、本机的续签动作能否识别 |
 | 手动成功，锁屏失败 | 检查重启后是否解锁过、快捷指令运行权限以及定时触发时本地连接是否可用 |
 | `DeviceEndpointNotInitialized` | 检查 SideStore 健康检查、本机配对和隧道状态，参见 [SideStore #1839](https://github.com/SideStore/SideStore/issues/1839) |
 | `InvalidVPN` 或 `UnexpectedEof` | 写入描述文件时连接可能中断。检查网络并手动验证，参见 [SideStore #1714](https://github.com/SideStore/SideStore/issues/1714) |
+
+zh.3 可在内置 SideStore 的「设置 → 会话提醒」测试本地通知。无需重新导入快捷指令。它只在续签收到明确的会话过期响应时提醒，不会自动登录。核对日期请看「我的应用 → 长按应用 → 详细信息 → 基本信息」。
 
 请在到期前留出手动续签时间。公开模板通过了 Apple 的文件签名和动作回读检查，尚未在其他设备上完成整夜测试。
 

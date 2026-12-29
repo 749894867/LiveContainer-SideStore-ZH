@@ -3539,10 +3539,28 @@ index fa93d7b..21ed30d 100644
                              <fontDescription key="fontDescription" type="system" pointSize="14"/>
                              <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
 diff --git a/AltStore/Settings/SettingsViewController.swift b/AltStore/Settings/SettingsViewController.swift
-index 6b7a4c2..a0214a2 100644
+index 6b7a4c2..7a0a914 100644
 --- a/AltStore/Settings/SettingsViewController.swift
 +++ b/AltStore/Settings/SettingsViewController.swift
-@@ -382,7 +382,7 @@ private extension SettingsViewController
+@@ -284,7 +284,17 @@ final class SettingsViewController: UITableViewController
+         }
+         
+         configureReleaseChannelButton()
++        #if os(iOS)
++        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "会话提醒", style: .plain,
++            target: self, action: #selector(openSessionReminder))
++        #endif
++    }
++
++    #if os(iOS)
++    @objc private func openSessionReminder() {
++        Task { @MainActor in await SessionExpiryReminder.showOptions(from: self) }
+     }
++    #endif
+     
+     override func viewWillAppear(_ animated: Bool)
+     {
+@@ -382,7 +392,7 @@ private extension SettingsViewController
          let paragraphStyle = NSMutableParagraphStyle()
          paragraphStyle.alignment = .center
          let attributed = NSMutableAttributedString(
@@ -3551,7 +3569,17 @@ index 6b7a4c2..a0214a2 100644
              attributes: [
                  .font: UIFont.systemFont(ofSize: 14),
                  .foregroundColor: UIColor.white.withAlphaComponent(0.7),
-@@ -503,48 +503,48 @@ private extension SettingsViewController
+@@ -402,6 +412,9 @@ private extension SettingsViewController
+     
+     func update()
+     {
++        #if os(iOS)
++        navigationItem.prompt = SessionExpiryReminder.needsLogin ? "SideStore 会话已过期，请手动重新登录" : nil
++        #endif
+         Task { @MainActor [weak self] in
+             guard let self = self else { return }
+             let currentActiveTeam = try? await AuthManager.shared.getAuthenticatedTeam()
+@@ -503,48 +516,48 @@ private extension SettingsViewController
          case .signIn:
              if isHeader
              {
@@ -3610,7 +3638,7 @@ index 6b7a4c2..a0214a2 100644
              }
              
              
-@@ -554,23 +554,23 @@ private extension SettingsViewController
+@@ -554,23 +567,23 @@ private extension SettingsViewController
          case .techyThings:
              if isHeader
              {
@@ -3639,7 +3667,7 @@ index 6b7a4c2..a0214a2 100644
              }
              else
              {
-@@ -586,7 +586,7 @@ private extension SettingsViewController
+@@ -586,7 +599,7 @@ private extension SettingsViewController
  
              
          case .diagnostics:
@@ -3648,7 +3676,7 @@ index 6b7a4c2..a0214a2 100644
              
          // case .macDirtyCow:
          //     if isHeader
-@@ -655,16 +655,16 @@ private extension SettingsViewController
+@@ -655,16 +668,16 @@ private extension SettingsViewController
          let contentVC = SignOutAlertViewController()
          
          let alertController = UIAlertController(
@@ -3669,7 +3697,7 @@ index 6b7a4c2..a0214a2 100644
              let keepCert = contentVC.isChecked
              let keepAnisette = contentVC.isKeepAnisetteChecked
              let keepAnisetteHeaders = contentVC.isKeepAnisetteHeadersChecked
-@@ -738,7 +738,7 @@ private extension SettingsViewController
+@@ -738,7 +751,7 @@ private extension SettingsViewController
                      guard UserDefaults.standard.recreateDatabaseOnNextStart else {
                          return
                      }
@@ -3678,7 +3706,7 @@ index 6b7a4c2..a0214a2 100644
                      toast.tintColor = .altPrimary
                      toast.preferredDuration = 1
                      toast.show(in: self)
-@@ -793,15 +793,15 @@ private extension SettingsViewController
+@@ -793,15 +806,15 @@ private extension SettingsViewController
      func clearCache()
      {
          let makeCacheTitle: (String) -> String = { sizeString in
@@ -3698,7 +3726,7 @@ index 6b7a4c2..a0214a2 100644
              AppManager.shared.clearAppCache { result in
                  DispatchQueue.main.async {
                      self?.tableView.indexPathForSelectedRow.map { self?.tableView.deselectRow(at: $0, animated: true) }
-@@ -810,7 +810,7 @@ private extension SettingsViewController
+@@ -810,7 +823,7 @@ private extension SettingsViewController
                      {
                      case .success: break
                      case .failure(let error):
@@ -3707,7 +3735,7 @@ index 6b7a4c2..a0214a2 100644
                          alertController.addAction(.ok)
                          self?.present(alertController, animated: true)
                      }
-@@ -1221,7 +1221,7 @@ extension SettingsViewController
+@@ -1221,7 +1234,7 @@ extension SettingsViewController
              switch row
              {
              case .sendFeedback:
@@ -3716,7 +3744,7 @@ index 6b7a4c2..a0214a2 100644
                  
                  // Option 1: GitHub
                  alertController.addAction(UIAlertAction(title: "GitHub", style: .default) { _ in
-@@ -1235,7 +1235,7 @@ extension SettingsViewController
+@@ -1235,7 +1248,7 @@ extension SettingsViewController
                  
                  #if !os(tvOS)
                  // Option 3: Mail
@@ -3725,7 +3753,7 @@ index 6b7a4c2..a0214a2 100644
                      if MFMailComposeViewController.canSendMail() {
                          let mailViewController = MFMailComposeViewController()
                          mailViewController.mailComposeDelegate = self
-@@ -1250,14 +1250,14 @@ extension SettingsViewController
+@@ -1250,14 +1263,14 @@ extension SettingsViewController
  
                         self.present(mailViewController, animated: true, completion: nil)
                      } else {
@@ -3742,7 +3770,7 @@ index 6b7a4c2..a0214a2 100644
                  
                  // For iPad: Set the source view if presenting on iPad to avoid crashes
                  if let popoverController = alertController.popoverPresentationController {
-@@ -1293,14 +1293,7 @@ extension SettingsViewController
+@@ -1293,14 +1306,7 @@ extension SettingsViewController
                  self.tableView.deselectRow(at: indexPath, animated: true)
                  
              case .anisetteServers:
@@ -3758,7 +3786,7 @@ index 6b7a4c2..a0214a2 100644
                  
                  let vc = UIHostingController(rootView: anisetteServersView)
                  self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
-@@ -1322,7 +1315,7 @@ extension SettingsViewController
+@@ -1322,7 +1328,7 @@ extension SettingsViewController
                  let discoveryView = BonjourDiscoveryView()
                  let vc = UIHostingController(rootView: discoveryView)
                  vc.view.backgroundColor = .settingsBackground
@@ -3767,7 +3795,7 @@ index 6b7a4c2..a0214a2 100644
                  self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
  
              case .developerServices:
-@@ -1344,14 +1337,14 @@ extension SettingsViewController
+@@ -1344,14 +1350,14 @@ extension SettingsViewController
                  let backupView = BackupAndRestoreView()
                  let vc = UIHostingController(rootView: backupView)
                  vc.view.backgroundColor = .settingsBackground
@@ -3784,7 +3812,7 @@ index 6b7a4c2..a0214a2 100644
                  self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
                  
              case .refreshAttempts: break
-@@ -1364,13 +1357,13 @@ extension SettingsViewController
+@@ -1364,13 +1370,13 @@ extension SettingsViewController
                  let developerOptionsView = DeveloperOptionsView()
                  let hostingController = UIHostingController(rootView: developerOptionsView)
                  hostingController.view.backgroundColor = .settingsBackground
@@ -4574,6 +4602,30 @@ index 5b51259..d6c044f 100644
      }
  
      public func isPublicInternetAvailable() async -> Bool {
+diff --git a/SideStore/Core/Auth/AuthManager.swift b/SideStore/Core/Auth/AuthManager.swift
+index c426783..646a16d 100644
+--- a/SideStore/Core/Auth/AuthManager.swift
++++ b/SideStore/Core/Auth/AuthManager.swift
+@@ -66,6 +66,9 @@ public final class AuthManager: @unchecked Sendable {
+     ) async {
+         self.session = nil
+         self.team = nil
++        #if os(iOS)
++        await SessionExpiryReminder.clear()
++        #endif
+         if !keepCertificate {
+             debugLog("[AuthManager] Clearing signing certificate in cert manager and keychain.")
+             CertificateManager.shared.clearActiveCertificate()
+@@ -164,6 +167,9 @@ public final class AuthManager: @unchecked Sendable {
+         let result = try await signInOperation.execute()
+         self.team = result.team
+         self.session = result.session
++        #if os(iOS)
++        await SessionExpiryReminder.clear()
++        #endif
+         return result
+     }
+     
 diff --git a/SideStore/Core/BackgroundServices/BackgroundService.swift b/SideStore/Core/BackgroundServices/BackgroundService.swift
 index 9dae8c7..802bbc3 100644
 --- a/SideStore/Core/BackgroundServices/BackgroundService.swift
@@ -5355,10 +5407,20 @@ index 7e3e322..6446d74 100644
  
          let targetFileURL = InstalledApp.payloadURL(forSignature: signature)
 diff --git a/SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift b/SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift
-index 01f0490..d8a26a2 100644
+index 01f0490..1f2b19e 100644
 --- a/SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift
 +++ b/SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift
-@@ -84,7 +84,7 @@ final class CacheResignedMetadataOperation: BasePipelineOperation<InstallAppOper
+@@ -20,7 +20,8 @@ final class CacheResignedMetadataOperation: BasePipelineOperation<InstallAppOper
+         try await super.executePreconditionCheck(parentProgress: parentProgress)
+         
+         guard let targetAppBundle = self.context.resignedAppBundle else {
+-            debugLog("[CacheResignedMetadataOperation] FAILED: self.context.resignedAppBundle is nil; cannot cache metadata.")
++            // A profile-only refresh has no replacement bundle to cache.
++            debugLog("[CacheResignedMetadataOperation] No resigned bundle, skipping bundle metadata cache.")
+             return
+         }
+         
+@@ -84,7 +85,7 @@ final class CacheResignedMetadataOperation: BasePipelineOperation<InstallAppOper
          try FileManager.default.createDirectory(at: entitlementsDirectory, withIntermediateDirectories: true, attributes: nil)
          
          let validEntitlementIDs = Set(profiles.values.map { $0.bundleIdentifier })
@@ -5442,6 +5504,23 @@ index b6f13cb..247f88f 100644
              return error.withLocalizedFailure(localizedFailure)
          }
      }
+diff --git a/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift b/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift
+index bf23bf8..af9abf1 100644
+--- a/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift
++++ b/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift
+@@ -74,7 +74,11 @@ final class RefreshAppOperation: BasePipelineOperation<InstallAppOperationContex
+               let installedApp = dbContext.object(with: mainApp.objectID) as? InstalledApp else {
+             throw OperationError.invalidParameters("Could not find installed database record for '\(appBundle.name)'")
+         }
+-        installedApp.update(provisioningProfile: profiles.values.first!)
++        // Match the main app explicitly. Extension profile order is unspecified.
++        guard let mainProfile = profiles[self.context.targetBundleIdentifier] else {
++            throw OperationError.invalidParameters("缺少主应用描述文件，无法确认续签时间。")
++        }
++        installedApp.update(provisioningProfile: mainProfile)
+         
+         if let certStatus = self.context.targetCertStatus {
+             installedApp.certificateStatus = certStatus
 diff --git a/SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift b/SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift
 index 22222a9..7525ddf 100644
 --- a/SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift
@@ -5646,11 +5725,31 @@ index 01054d1..acf51ab 100644
                  )
              }
              throw OperationError.certificateExpired(appName: appName)
+diff --git a/SideStore/Core/Operations/PipelineRunner.swift b/SideStore/Core/Operations/PipelineRunner.swift
+index a76344e..635f0a7 100644
+--- a/SideStore/Core/Operations/PipelineRunner.swift
++++ b/SideStore/Core/Operations/PipelineRunner.swift
+@@ -302,7 +302,14 @@ final class PipelineRunner: Sendable
+                 return
+             }
+             
+-            let mappedError = logger.getMappedError(for: operation, error: error)
++            var displayError: Error = error
++            #if os(iOS)
++            if case .refresh = operation, SessionExpiryPolicy.isExpired(error) {
++                await SessionExpiryReminder.report()
++                displayError = SessionExpiryPolicy.localizedError
++            }
++            #endif
++            let mappedError = logger.getMappedError(for: operation, error: displayError)
+             
+             logger.log(error, operation: operation.loggedErrorOperation, app: operation.app)
+             
 diff --git a/SideStore/Core/Operations/StandaloneOperations/BackgroundRefreshAppsOperation.swift b/SideStore/Core/Operations/StandaloneOperations/BackgroundRefreshAppsOperation.swift
-index 470bddb..6ea4d5c 100644
+index 470bddb..adc30b2 100644
 --- a/SideStore/Core/Operations/StandaloneOperations/BackgroundRefreshAppsOperation.swift
 +++ b/SideStore/Core/Operations/StandaloneOperations/BackgroundRefreshAppsOperation.swift
-@@ -175,21 +175,21 @@ final class BackgroundRefreshAppsOperation: BaseStandaloneOperation<OperationCon
+@@ -175,21 +175,23 @@ final class BackgroundRefreshAppsOperation: BaseStandaloneOperation<OperationCon
                      throw error
                  }
                  
@@ -5670,6 +5769,8 @@ index 470bddb..6ea4d5c 100644
                      shouldPresentAlert = true
                  }
              } catch {
++                // A dedicated alert was handled independently of the generic refresh preference.
++                if SessionExpiryPolicy.alreadyHandled(error) { return }
                  self.debugLog("Failed to refresh apps in background: \(error)")
 -                content.title = NSLocalizedString("Failed to Refresh Apps", comment: "")
 +                content.title = NSLocalizedString("应用续签失败", comment: "")
@@ -5849,6 +5950,170 @@ index 653c5b4..04787c8 100644
          ]
  
          let allIdentifiers = milestones.map { "\(AppManager.expirationWarningNotificationID).\($0.id)" }
+diff --git a/SideStore/Core/SessionExpiryReminder.swift b/SideStore/Core/SessionExpiryReminder.swift
+new file mode 100644
+index 0000000..e25f419
+--- /dev/null
++++ b/SideStore/Core/SessionExpiryReminder.swift
+@@ -0,0 +1,158 @@
++import Foundation
++import SideSign
++#if os(iOS)
++import UIKit
++import UserNotifications
++#endif
++
++// Only the typed Apple Developer Portal response can start an expiry episode.
++// Connectivity, Anisette, certificate and generic HTTP failures are independent.
++enum SessionExpiryPolicy {
++    static let identifier = "SideStore.SessionExpired.v1"
++    static let testIdentifier = "SideStore.SessionExpired.Test.v1"
++    static let title = "SideStore 登录会话已过期"
++    static let message = "请打开 LiveContainer 内的 SideStore，在「设置」中用原 Apple 账户重新登录，再续签。"
++    static let errorDomain = "SideStore.SessionExpired"
++
++    static func isExpired(_ error: Error) -> Bool {
++        guard let server = error as? SideSign.ServerError,
++              case let .underlyingError(_, message) = server else { return false }
++        let normalized = message.trimmingCharacters(in: .whitespacesAndNewlines)
++            .lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".!。！"))
++        switch normalized {
++        case "your session has expired. please log in",
++             "your session has expired. please log in again",
++             "your session has expired. please sign in again",
++             "your session has expired",
++             "your session has expired. please sign in",
++             "你的会话已过期。请重新登录", "您的会话已过期。请重新登录":
++            return true
++        default:
++            return false
++        }
++    }
++
++    static var localizedError: NSError {
++        NSError(domain: errorDomain, code: 1,
++                userInfo: [NSLocalizedDescriptionKey: title + "。" + message])
++    }
++
++    static func alreadyHandled(_ error: Error) -> Bool {
++        (error as NSError).domain == errorDomain
++    }
++}
++
++// The latch contains no account information. A failed submission remains retryable.
++@MainActor
++final class SessionReminderState {
++    private let store: UserDefaults
++    private let key = SessionExpiryPolicy.identifier + ".state"
++    private var generation = 0
++    private var inFlight = false
++    init(store: UserDefaults) { self.store = store }
++    var needsLogin: Bool { store.integer(forKey: key) != 0 }
++
++    func reserve() -> Int? {
++        guard !inFlight, store.integer(forKey: key) != 2 else { return nil }
++        store.set(1, forKey: key)
++        inFlight = true
++        return generation
++    }
++    func isCurrent(_ ticket: Int) -> Bool { ticket == generation && inFlight }
++    func finish(_ ticket: Int, accepted: Bool) {
++        guard isCurrent(ticket) else { return }
++        inFlight = false
++        if accepted { store.set(2, forKey: key) }
++    }
++    func reset() {
++        generation += 1
++        inFlight = false
++        store.removeObject(forKey: key)
++    }
++}
++
++#if os(iOS)
++@MainActor
++enum SessionExpiryReminder {
++    private static let state = SessionReminderState(store: .standard)
++    static var needsLogin: Bool { state.needsLogin }
++    private static let center = UNUserNotificationCenter.current()
++
++    private static func request(test: Bool) -> UNNotificationRequest {
++        let content = UNMutableNotificationContent()
++        content.title = test ? "SideStore 会话提醒测试" : SessionExpiryPolicy.title
++        content.body = test ? "测试通知已送达。无需登录，当前会话没有变化。" : SessionExpiryPolicy.message
++        content.sound = .default
++        let delay = test ? UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false) : nil
++        return UNNotificationRequest(identifier: test ? SessionExpiryPolicy.testIdentifier : SessionExpiryPolicy.identifier,
++                                     content: content, trigger: delay)
++    }
++
++    static func report() async {
++        guard let ticket = state.reserve() else { return }
++        var accepted = false
++        defer { state.finish(ticket, accepted: accepted) }
++        let status = await center.notificationSettings().authorizationStatus
++        // A live-process refresh forwards to the host. Never prompt for permission in background.
++        guard state.isCurrent(ticket), status == .authorized || status == .provisional || status == .ephemeral else { return }
++        do {
++            try await center.add(request(test: false))
++            guard state.isCurrent(ticket) else {
++                if !state.needsLogin { removeNotice() }
++                return
++            }
++            accepted = true
++            debugLog("[SessionNotice] expiry reminder submitted")
++        } catch {
++            debugLog("[SessionNotice] submission unavailable")
++        }
++    }
++
++    static func clear() {
++        state.reset()
++        removeNotice()
++    }
++
++    private static func removeNotice() {
++        let ids = [SessionExpiryPolicy.identifier]
++        center.removePendingNotificationRequests(withIdentifiers: ids)
++        center.removeDeliveredNotifications(withIdentifiers: ids)
++    }
++
++    static func showOptions(from controller: UIViewController) async {
++        let status = await center.notificationSettings().authorizationStatus
++        guard controller.viewIfLoaded?.window != nil, controller.presentedViewController == nil else { return }
++        let denied = status == .denied
++        var text = needsLogin ? SessionExpiryPolicy.title + "。" + SessionExpiryPolicy.message :
++            "续签时如果 Apple 明确提示会话过期，手机会提醒你手动登录。同一次过期只提醒一次。"
++        if denied {
++            text += "\n\n通知已关闭。请到 iPhone「设置 → 通知 → LiveContainer」允许通知。"
++        } else {
++            if status == .provisional { text += "\n\n当前为静默通知，请查看通知中心。" }
++            text += "\n\n测试通知将在 6 秒后发出，不会访问账户或触发续签。"
++        }
++        let alert = UIAlertController(title: "会话过期提醒", message: text, preferredStyle: .alert)
++        if !denied {
++            alert.addAction(UIAlertAction(title: "发送测试通知", style: .default) { [weak controller] _ in
++                Task { @MainActor in
++                    do {
++                        if status == .notDetermined {
++                            let granted = try await center.requestAuthorization(options: [.alert, .sound])
++                            guard granted else { throw CocoaError(.userCancelled) }
++                        }
++                        try await center.add(request(test: true))
++                        debugLog("[SessionNotice] test reminder submitted")
++                    } catch {
++                        let message = UIAlertController(title: "无法发送测试通知",
++                            message: "请在 iPhone「设置 → 通知 → LiveContainer」中检查通知权限。", preferredStyle: .alert)
++                        message.addAction(UIAlertAction(title: "好", style: .default))
++                        controller?.present(message, animated: true)
++                    }
++                }
++            })
++        }
++        alert.addAction(UIAlertAction(title: "关闭", style: .cancel))
++        controller.present(alert, animated: true)
++    }
++}
++#endif
 diff --git a/SideStore/Core/Theme/ThemeManager.swift b/SideStore/Core/Theme/ThemeManager.swift
 index 7112193..96b83ea 100644
 --- a/SideStore/Core/Theme/ThemeManager.swift
@@ -6943,9 +7208,18 @@ index 285a38f..de9522c 100644
          }
          return vc
 diff --git a/SideStore/Views/Components/AppInfoView.swift b/SideStore/Views/Components/AppInfoView.swift
-index 0833852..42adc85 100644
+index 0833852..27ea1ba 100644
 --- a/SideStore/Views/Components/AppInfoView.swift
 +++ b/SideStore/Views/Components/AppInfoView.swift
+@@ -16,7 +16,7 @@ struct ShareableURLItem: Identifiable {
+ }
+ 
+ struct AppInfoView: View {
+-    let installedApp: InstalledApp
++    @ObservedObject var installedApp: InstalledApp
+     @Environment(\.presentationMode) var presentationMode
+     @StateObject private var certificatesViewModel = CertificatesViewModel()
+     
 @@ -102,7 +102,7 @@ struct AppInfoView: View {
                                  .foregroundColor(.secondary)
                              
@@ -6955,7 +7229,7 @@ index 0833852..42adc85 100644
                                      .font(.caption)
                                      .foregroundColor(.orange)
                              }
-@@ -112,25 +112,25 @@ struct AppInfoView: View {
+@@ -112,25 +112,26 @@ struct AppInfoView: View {
                  }
                  
                  // Metadata Section
@@ -6974,8 +7248,9 @@ index 0833852..42adc85 100644
 -                    InfoRow(label: "Expiration Date", value: formatDate(provisioningProfile?.expirationDate ?? installedApp.expirationDate))
 -                    InfoRow(label: "Refreshed Date", value: formatDate(provisioningProfile?.creationDate ?? installedApp.refreshedDate))
 -                    InfoRow(label: "Installed Date", value: formatDate(installedApp.installedDate))
-+                    InfoRow(label: "到期时间", value: formatDate(provisioningProfile?.expirationDate ?? installedApp.expirationDate))
-+                    InfoRow(label: "上次续签时间", value: formatDate(provisioningProfile?.creationDate ?? installedApp.refreshedDate))
++                    // A profile-only refresh updates the installed record, not the signed bundle.
++                    InfoRow(label: "到期时间", value: formatDate(installedApp.expirationDate))
++                    InfoRow(label: "上次续签时间", value: formatDate(installedApp.refreshedDate))
 +                    InfoRow(label: "安装时间", value: formatDate(installedApp.installedDate))
                      if let serialNumber = installedApp.certificateSerialNumber {
 -                        InfoRow(label: "Certificate Serial", value: serialNumber)
@@ -6991,7 +7266,7 @@ index 0833852..42adc85 100644
                                          .font(.subheadline)
                                          .foregroundColor(.primary)
                                      Spacer()
-@@ -140,16 +140,16 @@ struct AppInfoView: View {
+@@ -140,65 +141,73 @@ struct AppInfoView: View {
                                  }
                              }
                          } else {
@@ -7007,11 +7282,32 @@ index 0833852..42adc85 100644
                  if resignedProfileURL != nil || bundleProfileURL != nil {
                      Section(header: HStack {
 -                        Text(showResignedProfile ? "Provisioning Profile (Resigned)" : "Provisioning Profile (Bundle)")
-+                        Text(showResignedProfile ? "预置描述文件（重签后）" : "预置描述文件（原始包）")
-                         Spacer()
-                         SwiftUI.Button {
-                             showResignedProfile.toggle()
-@@ -165,7 +165,7 @@ struct AppInfoView: View {
+-                        Spacer()
+-                        SwiftUI.Button {
+-                            showResignedProfile.toggle()
+-                        } label: {
+-                            Image(systemName: showResignedProfile ? "checkmark.circle.fill" : "circle")
+-                                .font(.subheadline)
+-                                .foregroundColor(showResignedProfile ? .blue : .secondary)
++                        if isSideStoreSelf {
++                            Text("安装包内的原始描述文件")
++                        } else {
++                            Text(showResignedProfile ? "预置描述文件（重签后）" : "预置描述文件（原始包）")
++                            Spacer()
++                            SwiftUI.Button {
++                                showResignedProfile.toggle()
++                            } label: {
++                                Image(systemName: showResignedProfile ? "checkmark.circle.fill" : "circle")
++                                    .font(.subheadline)
++                                    .foregroundColor(showResignedProfile ? .blue : .secondary)
++                            }
++                            .buttonStyle(BorderlessButtonStyle())
+                         }
+-                        .buttonStyle(BorderlessButtonStyle())
+                     }) {
+                         if let profile = provisioningProfile {
+-                            NavigationLink(destination: ProvisioningProfileDetailView(profile: profile, profileURL: activeProfileURL, certificatesViewModel: certificatesViewModel)) {
++                            NavigationLink(destination: ProvisioningProfileDetailView(profile: profile, profileURL: activeProfileURL, certificatesViewModel: certificatesViewModel, isEmbeddedSelf: isSideStoreSelf)) {
                                  VStack(alignment: .leading, spacing: 4) {
                                      Text(profile.name)
                                          .font(.subheadline)
@@ -7020,13 +7316,21 @@ index 0833852..42adc85 100644
                                          .font(.caption)
                                          .foregroundColor(.secondary)
                                  }
-@@ -175,14 +175,14 @@ struct AppInfoView: View {
-                                 SwiftUI.Button {
-                                     showResignedProfile.toggle()
-                                 } label: {
+                             }
+                             #if !os(tvOS)
+                             .contextMenu {
+-                                SwiftUI.Button {
+-                                    showResignedProfile.toggle()
+-                                } label: {
 -                                    Label(showResignedProfile ? "Switch to Bundle Profile" : "Switch to Resigned Profile",
-+                                    Label(showResignedProfile ? "切换到原始描述文件" : "切换到重签描述文件",
-                                           systemImage: showResignedProfile ? "circle" : "checkmark.circle.fill")
+-                                          systemImage: showResignedProfile ? "circle" : "checkmark.circle.fill")
++                                if !isSideStoreSelf {
++                                    SwiftUI.Button {
++                                        showResignedProfile.toggle()
++                                    } label: {
++                                        Label(showResignedProfile ? "切换到原始描述文件" : "切换到重签描述文件",
++                                              systemImage: showResignedProfile ? "circle" : "checkmark.circle.fill")
++                                    }
                                  }
                                  if let url = activeProfileURL {
                                      SwiftUI.Button {
@@ -7037,7 +7341,9 @@ index 0833852..42adc85 100644
                                      }
                                  }
                              }
-@@ -190,15 +190,15 @@ struct AppInfoView: View {
+                             #endif
++                        } else if isSideStoreSelf {
++                            Text("无法读取安装包内的原始描述文件")
                          } else {
                              HStack {
                                  VStack(alignment: .leading, spacing: 2) {
@@ -7056,7 +7362,7 @@ index 0833852..42adc85 100644
                                      showResignedProfile.toggle()
                                  }
                                  .font(.caption)
-@@ -210,7 +210,7 @@ struct AppInfoView: View {
+@@ -210,7 +219,7 @@ struct AppInfoView: View {
                  // Info.plist Section
                  if resignedInfoPlistURL != nil || bundleInfoPlistURL != nil {
                      Section(header: HStack {
@@ -7065,7 +7371,7 @@ index 0833852..42adc85 100644
                          Spacer()
                          SwiftUI.Button {
                              showResignedInfoPlist.toggle()
-@@ -222,8 +222,8 @@ struct AppInfoView: View {
+@@ -222,8 +231,8 @@ struct AppInfoView: View {
                          .buttonStyle(BorderlessButtonStyle())
                      }) {
                          if let plist = infoPlist {
@@ -7076,7 +7382,7 @@ index 0833852..42adc85 100644
                                      .font(.subheadline)
                              }
                              #if !os(tvOS)
-@@ -231,14 +231,14 @@ struct AppInfoView: View {
+@@ -231,14 +240,14 @@ struct AppInfoView: View {
                                  SwiftUI.Button {
                                      showResignedInfoPlist.toggle()
                                  } label: {
@@ -7093,7 +7399,7 @@ index 0833852..42adc85 100644
                                      }
                                  }
                              }
-@@ -246,15 +246,15 @@ struct AppInfoView: View {
+@@ -246,15 +255,15 @@ struct AppInfoView: View {
                          } else {
                              HStack {
                                  VStack(alignment: .leading, spacing: 2) {
@@ -7112,7 +7418,7 @@ index 0833852..42adc85 100644
                                      showResignedInfoPlist.toggle()
                                  }
                                  .font(.caption)
-@@ -265,7 +265,7 @@ struct AppInfoView: View {
+@@ -265,7 +274,7 @@ struct AppInfoView: View {
                  
                  // App Extensions Section
                  if !installedApp.appExtensions.isEmpty {
@@ -7121,7 +7427,7 @@ index 0833852..42adc85 100644
                          ForEach(Array(installedApp.appExtensions), id: \.bundleIdentifier) { ext in
                              NavigationLink(destination: ExtensionInfoView(appExtension: ext, parentAppURL: appBundleURL, certificatesViewModel: certificatesViewModel)) {
                                  VStack(alignment: .leading, spacing: 4) {
-@@ -281,9 +281,9 @@ struct AppInfoView: View {
+@@ -281,9 +290,9 @@ struct AppInfoView: View {
                  }
  
                  // Resources Section
@@ -7134,7 +7440,7 @@ index 0833852..42adc85 100644
                              .font(.subheadline)
                      }
                  }
-@@ -293,8 +293,8 @@ struct AppInfoView: View {
+@@ -293,8 +302,8 @@ struct AppInfoView: View {
              #else
              .listStyle(GroupedListStyle())
              #endif
@@ -7145,12 +7451,34 @@ index 0833852..42adc85 100644
                  presentationMode.wrappedValue.dismiss()
              })
              .overlay(
-@@ -342,28 +342,28 @@ struct ProvisioningProfileDetailView: View {
+@@ -311,7 +320,7 @@ struct AppInfoView: View {
+     private func formatDate(_ date: Date) -> String {
+         let formatter = DateFormatter()
+         formatter.dateStyle = .medium
+-        formatter.timeStyle = .short
++        formatter.timeStyle = .medium
+         return formatter.string(from: date)
+     }
+ }
+@@ -322,6 +331,7 @@ struct ProvisioningProfileDetailView: View {
+     let profile: ALTProvisioningProfile
+     var profileURL: URL? = nil
+     @ObservedObject var certificatesViewModel: CertificatesViewModel
++    var isEmbeddedSelf: Bool = false
+     @State private var isShowingToast = false
+     @State private var toastMessage = ""
+     #if !os(tvOS)
+@@ -342,28 +352,33 @@ struct ProvisioningProfileDetailView: View {
      
      var body: some View {
          List {
 -            Section(header: Text("Profile Metadata")) {
 -                ProfileInfoRow(label: "Name", value: profile.name)
++            if isEmbeddedSelf {
++                Text("此处显示安装包内的原始日期。续签后的到期时间请查看上一页的「基本信息」。")
++                    .font(.footnote)
++                    .foregroundColor(.secondary)
++            }
 +            Section(header: Text("描述文件信息")) {
 +                ProfileInfoRow(label: "名称", value: profile.name)
                  ProfileInfoRow(label: "UUID", value: profile.uuid.uuidString)
@@ -7185,7 +7513,7 @@ index 0833852..42adc85 100644
                                      .font(.caption)
                                      .foregroundColor(.secondary)
                              }
-@@ -373,14 +373,14 @@ struct ProvisioningProfileDetailView: View {
+@@ -373,14 +388,14 @@ struct ProvisioningProfileDetailView: View {
              }
              
              if !profile.deviceIDs.isEmpty {
@@ -7203,7 +7531,7 @@ index 0833852..42adc85 100644
                  let sortedEntitlements = profile.entitlements.sorted { $0.key < $1.key }
                  ForEach(sortedEntitlements, id: \.key) { entitlement, value in
                      EntitlementRow(key: entitlement, value: value)
-@@ -406,7 +406,7 @@ struct ProvisioningProfileDetailView: View {
+@@ -406,14 +421,14 @@ struct ProvisioningProfileDetailView: View {
          #else
          .listStyle(GroupedListStyle())
          #endif
@@ -7212,7 +7540,15 @@ index 0833852..42adc85 100644
          .interactiveDismissDisabled(true)
      }
      
-@@ -495,7 +495,7 @@ struct ProfileInfoRow: View {
+     private func formatDate(_ date: Date) -> String {
+         let formatter = DateFormatter()
+         formatter.dateStyle = .medium
+-        formatter.timeStyle = .short
++        formatter.timeStyle = .medium
+         return formatter.string(from: date)
+     }
+ }
+@@ -495,7 +510,7 @@ struct ProfileInfoRow: View {
              SwiftUI.Button {
                  UIPasteboard.general.string = value
              } label: {
@@ -7221,7 +7557,7 @@ index 0833852..42adc85 100644
              }
          }
          #endif
-@@ -522,12 +522,12 @@ struct EntitlementRow: View {
+@@ -522,12 +537,12 @@ struct EntitlementRow: View {
              SwiftUI.Button {
                  UIPasteboard.general.string = formatValue(value)
              } label: {
@@ -7236,7 +7572,7 @@ index 0833852..42adc85 100644
              }
          }
          #endif
-@@ -566,7 +566,7 @@ struct DeviceIDsView: View {
+@@ -566,7 +581,7 @@ struct DeviceIDsView: View {
                  #endif
              }
          }
@@ -7245,7 +7581,7 @@ index 0833852..42adc85 100644
          .interactiveDismissDisabled(true)
      }
  }
-@@ -661,7 +661,7 @@ struct ExtensionInfoView: View {
+@@ -661,7 +676,7 @@ struct ExtensionInfoView: View {
      var body: some View {
          List {
              // General Metadata — sourced from the actual bundle, not CoreData
@@ -7254,7 +7590,7 @@ index 0833852..42adc85 100644
                  let plist = infoPlist
                  let profile = provisioningProfile
  
-@@ -676,19 +676,19 @@ struct ExtensionInfoView: View {
+@@ -676,19 +691,19 @@ struct ExtensionInfoView: View {
                      return shortVer ?? buildVer ?? "N/A"
                  }()
  
@@ -7279,7 +7615,7 @@ index 0833852..42adc85 100644
                                      .font(.subheadline)
                                      .foregroundColor(.primary)
                                  Spacer()
-@@ -698,21 +698,21 @@ struct ExtensionInfoView: View {
+@@ -698,21 +713,21 @@ struct ExtensionInfoView: View {
                              }
                          }
                      } else {
@@ -7305,7 +7641,7 @@ index 0833852..42adc85 100644
                      Spacer()
                      SwiftUI.Button {
                          showResignedProfile.toggle()
-@@ -728,10 +728,10 @@ struct ExtensionInfoView: View {
+@@ -728,10 +743,10 @@ struct ExtensionInfoView: View {
                              VStack(alignment: .leading, spacing: 4) {
                                  Text(profile.name)
                                      .font(.subheadline)
@@ -7318,7 +7654,7 @@ index 0833852..42adc85 100644
                                      .font(.caption)
                                      .foregroundColor(.secondary)
                              }
-@@ -741,14 +741,14 @@ struct ExtensionInfoView: View {
+@@ -741,14 +756,14 @@ struct ExtensionInfoView: View {
                              SwiftUI.Button {
                                  showResignedProfile.toggle()
                              } label: {
@@ -7335,7 +7671,7 @@ index 0833852..42adc85 100644
                                  }
                              }
                          }
-@@ -756,15 +756,15 @@ struct ExtensionInfoView: View {
+@@ -756,15 +771,15 @@ struct ExtensionInfoView: View {
                      } else {
                          HStack {
                              VStack(alignment: .leading, spacing: 2) {
@@ -7354,7 +7690,7 @@ index 0833852..42adc85 100644
                                  showResignedProfile.toggle()
                              }
                              .font(.caption)
-@@ -776,7 +776,7 @@ struct ExtensionInfoView: View {
+@@ -776,7 +791,7 @@ struct ExtensionInfoView: View {
              // Info.plist
              if resignedInfoPlistURL != nil || bundleInfoPlistURL != nil {
                  Section(header: HStack {
@@ -7363,7 +7699,7 @@ index 0833852..42adc85 100644
                      Spacer()
                      SwiftUI.Button {
                          showResignedInfoPlist.toggle()
-@@ -788,8 +788,8 @@ struct ExtensionInfoView: View {
+@@ -788,8 +803,8 @@ struct ExtensionInfoView: View {
                      .buttonStyle(BorderlessButtonStyle())
                  }) {
                      if let plist = infoPlist {
@@ -7374,7 +7710,7 @@ index 0833852..42adc85 100644
                                  .font(.subheadline)
                          }
                          #if !os(tvOS)
-@@ -797,14 +797,14 @@ struct ExtensionInfoView: View {
+@@ -797,14 +812,14 @@ struct ExtensionInfoView: View {
                              SwiftUI.Button {
                                  showResignedInfoPlist.toggle()
                              } label: {
@@ -7391,7 +7727,7 @@ index 0833852..42adc85 100644
                                  }
                              }
                          }
-@@ -812,15 +812,15 @@ struct ExtensionInfoView: View {
+@@ -812,15 +827,15 @@ struct ExtensionInfoView: View {
                      } else {
                          HStack {
                              VStack(alignment: .leading, spacing: 2) {
@@ -7410,7 +7746,7 @@ index 0833852..42adc85 100644
                                  showResignedInfoPlist.toggle()
                              }
                              .font(.caption)
-@@ -831,13 +831,13 @@ struct ExtensionInfoView: View {
+@@ -831,13 +846,13 @@ struct ExtensionInfoView: View {
  
              // Nested Sub-Extensions (recursive)
              if !subExtensions.isEmpty {
@@ -7426,7 +7762,7 @@ index 0833852..42adc85 100644
                          NavigationLink(destination: BundleInspectorView(bundleURL: subURL, certificatesViewModel: certificatesViewModel)) {
                              VStack(alignment: .leading, spacing: 4) {
                                  Text(subName)
-@@ -905,7 +905,7 @@ struct BundleInspectorView: View {
+@@ -905,7 +920,7 @@ struct BundleInspectorView: View {
      }
  
      private var bundleID: String {
@@ -7435,7 +7771,7 @@ index 0833852..42adc85 100644
      }
  
      private var version: String {
-@@ -917,16 +917,16 @@ struct BundleInspectorView: View {
+@@ -917,16 +932,16 @@ struct BundleInspectorView: View {
  
      var body: some View {
          List {
@@ -7457,7 +7793,7 @@ index 0833852..42adc85 100644
                                      .font(.subheadline)
                                      .foregroundColor(.primary)
                                  Spacer()
-@@ -936,24 +936,24 @@ struct BundleInspectorView: View {
+@@ -936,24 +951,24 @@ struct BundleInspectorView: View {
                              }
                          }
                      } else {
@@ -7487,7 +7823,7 @@ index 0833852..42adc85 100644
                                  .font(.caption)
                                  .foregroundColor(.secondary)
                          }
-@@ -964,20 +964,20 @@ struct BundleInspectorView: View {
+@@ -964,20 +979,20 @@ struct BundleInspectorView: View {
              if let plist = infoPlist {
                  Section(header: Text("Info.plist")) {
                      NavigationLink(destination: InfoPlistContainerView(plist: plist, plistURL: InfoPlistParser.resolveInfoPlistURL(for: bundleURL))) {
@@ -7511,7 +7847,7 @@ index 0833852..42adc85 100644
                          NavigationLink(destination: BundleInspectorView(bundleURL: subURL, certificatesViewModel: certificatesViewModel)) {
                              VStack(alignment: .leading, spacing: 4) {
                                  Text(subName)
-@@ -992,9 +992,9 @@ struct BundleInspectorView: View {
+@@ -992,9 +1007,9 @@ struct BundleInspectorView: View {
              }
  
              // Resources

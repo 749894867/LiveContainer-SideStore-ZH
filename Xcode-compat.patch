@@ -16,7 +16,7 @@ index 665eeeb..d8800fc 100644
  
  struct dyld_all_image_infos *_alt_dyld_get_all_image_infos(void);
 diff --git a/LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift b/LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift
-index 7f69538..8aac252 100644
+index 7f69538..e863346 100644
 --- a/LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift
 +++ b/LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift
 @@ -290,6 +290,11 @@ struct LCSettingsView: View {
@@ -24,8 +24,8 @@ index 7f69538..8aac252 100644
                  
                  Section {
 +                    // 2026-12-29: give users a direct source offer for this community build.
-+                    Link("中文社区版 · 源码与许可", destination: URL(string: "https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2")!)
-+                    Text("3.8.18-zh.2 · 2026-12-29 · AGPLv3 / GPLv3 · 无担保")
++                    Link("中文社区版 · 源码与许可", destination: URL(string: "https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.3")!)
++                    Text("3.8.18-zh.3 · 2026-12-29 · AGPLv3 / GPLv3 · 无担保")
 +                        .font(.footnote)
 +                        .foregroundColor(.secondary)
                      HStack {

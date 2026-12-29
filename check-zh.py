@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib,plistlib,sys
 root=Path(__file__).resolve().parent
-path=Path(sys.argv[1]) if len(sys.argv)>1 else root/'LiveContainer-SideStore-3.8.18-zh.2.ipa'
+path=Path(sys.argv[1]) if len(sys.argv)>1 else root/'LiveContainer-SideStore-3.8.18-zh.3.ipa'
 app="Payload/LiveContainer.app/"
 side=app+"Frameworks/SideStoreApp.framework/"
 def contains(text,data):
@@ -25,10 +25,10 @@ with ZipFile(path) as ipa:
     assert not any(marker in data.lower() for marker in (b'unicorn', b'qemu', b'anisette_core'))
     notices=ipa.read(app+'ThirdPartyNotices.txt')
     assert notices==(root/'ThirdPartyNotices.txt').read_bytes()
-    source=b'https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2'
+    source=b'https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.3'
     assert source in notices and source in ipa.read(app+'Frameworks/LiveContainerSwiftUI.framework/LiveContainerSwiftUI')
     print('PASS source offer, bundled notices, remote-only build')
-    labels=['保存自定义地址','自定义服务器地址','删除自定义地址','localAnisette.manualOrigin.v1','HTTPS 根地址（可带端口）','Apple 登录失败（-29004）','Apple 登录失败（-20970）','保留证书并继续','登录和续签只使用你选中的服务器，已关闭自动轮换。mac-ani.jkcoxson.com 由第三方运营，选用后会接收设备认证数据。','你尚未登录。','Anisette 认证服务器','EMProxy (WireGuard) 服务器','已达到证书数量上限','无线局域网已连接']
+    labels=['SideStore 登录会话已过期','会话过期提醒','发送测试通知','安装包内的原始描述文件','保存自定义地址','自定义服务器地址','删除自定义地址','localAnisette.manualOrigin.v1','HTTPS 根地址（可带端口）','Apple 登录失败（-29004）','Apple 登录失败（-20970）','保留证书并继续','登录和续签只使用你选中的服务器，已关闭自动轮换。mac-ani.jkcoxson.com 由第三方运营，选用后会接收设备认证数据。','你尚未登录。','Anisette 认证服务器','EMProxy (WireGuard) 服务器','已达到证书数量上限','无线局域网已连接']
     for text in labels:
         assert contains(text,data),text
     nibs=[n for n in ipa.namelist() if n.startswith(side) and n.endswith('.nib')]

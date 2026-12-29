@@ -23,6 +23,7 @@ case "${1:-all}" in
         fetch_pinned dylibify LiveContainer 5daf713df9fb07724510490c88aa8e00061be14a
         git -C LiveContainer apply --whitespace=error "$ROOT/Xcode-compat.patch"
         git -C SideStore apply --whitespace=error "$ROOT/SideStore.patch"
+        git -C SideStore add -N -- SideStore/Core/SessionExpiryReminder.swift
         git -C SideStore/Dependencies/SideSign apply --whitespace=error "$ROOT/SideSign.patch"
         exit 0
         ;;
@@ -50,7 +51,7 @@ build_archive() {
         xcodebuild archive -archivePath "$ROOT/$name/$archive" -project "$project.xcodeproj" \
           -scheme "$name" -sdk iphoneos -configuration Release -destination 'generic/platform=iOS' \
           -derivedDataPath "$ROOT/Derived-$name" -onlyUsePackageVersionsFromResolvedFile \
-          -scmProvider system -jobs 6 "$@"
+          -scmProvider system -skipPackageUpdates -jobs 6 "$@"
     ) >"logs/$name.log" 2>&1 || {
         grep -Ei 'error:|failed to|unexpectedly|not found' "logs/$name.log" | tail -12 || true
         tail -14 "logs/$name.log"

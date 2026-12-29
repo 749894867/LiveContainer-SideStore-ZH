@@ -1,8 +1,8 @@
-LiveContainer + SideStore 中文社区版 3.8.18-zh.2
+LiveContainer + SideStore 中文社区版 3.8.18-zh.3
 修改于 2026-12-29。非官方版本，按各自开源许可提供，无担保。
-变更包括内置 SideStore 中文界面、远程认证兼容性与服务器选择、移除本地模拟器依赖、SDK 兼容处理和源码入口。
+变更包括内置 SideStore 中文界面、续签日期显示和会话过期提醒、远程认证兼容性与服务器选择、移除本地模拟器依赖、SDK 兼容处理和源码入口。
 对应源码、构建方法及依赖清单可免费获取
-https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2
+https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.3
 
 Modified on 2026-12-29. Community distribution. No warranty.
 LiveContainer and SideStore and local changes retain AGPLv3. SideSign remains GPLv3.

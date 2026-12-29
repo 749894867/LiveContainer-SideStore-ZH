@@ -16,7 +16,7 @@
 
 ## 1. 下载与验证
 
-本版 [IPA](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/download/v3.8.18-zh.2/LiveContainer-SideStore-3.8.18-zh.2.ipa) 的签名前 SHA-256 应为 `a978d35c7bbf4b636a02d102445684bc784707d04cc66a22f430803ba2ae7e50`。先下载到独立目录，核对摘要和版本。Mac 使用 shasum -a 256，Windows 使用 Get-FileHash -Algorithm SHA256。若摘要不一致，停止安装并核对来源。已匹配时直接进入第 3 节，不必安装 Xcode。若用户要求自己编译，再执行以下步骤。
+本版 [IPA](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/download/v3.8.18-zh.3/LiveContainer-SideStore-3.8.18-zh.3.ipa) 的签名前 SHA-256 应为 `f04c832b439efb4b53526de0634d1c0041d65b6c1d01444d16838468345b6ebd`。先下载到独立目录，核对摘要和版本。Mac 使用 shasum -a 256，Windows 使用 Get-FileHash -Algorithm SHA256。若摘要不一致，停止安装并核对来源。已匹配时直接进入第 3 节，不必安装 Xcode。若用户要求自己编译，再执行以下步骤。
 
 ### 源码构建前检查
 
@@ -38,12 +38,13 @@ bash quick-start.sh check
 bash quick-start.sh build
 ```
 
-固定产物名为 `LiveContainer-SideStore-3.8.18-zh.2.ipa`。该脚本会运行两个自检。单独验证时使用以下命令。
+固定产物名为 `LiveContainer-SideStore-3.8.18-zh.3.ipa`。该脚本会运行两个自检。单独验证时使用以下命令。
 
 ```sh
 python3 check-local.py
 python3 check-zh.py
-shasum -a 256 LiveContainer-SideStore-3.8.18-zh.2.ipa
+bash tests/test-feature.sh
+shasum -a 256 LiveContainer-SideStore-3.8.18-zh.3.ipa
 ```
 
 如果已存在完整的固定源码检出，先确认版本及补丁一致，再用 `bash build-local.sh` 和 `python3 check-zh.py`。部分检出、摘要错误或版本不符时停止该构建，解释差异，另建干净目录。不要删除旧目录、跳过检查、更新到浮动分支或用其他 IPA 顶替。构建不需要 Apple 密码、签名私钥或设备配对文件。
@@ -58,10 +59,11 @@ shasum -a 256 LiveContainer-SideStore-3.8.18-zh.2.ipa
 ## 4. 先验证手动续签和免 JIT，再做自动化
 
 1. 确认 Wi-Fi、配对、续签隧道和「健康检查」。使用 WireGuard 时检查 EMProxy，若改变开关则按提示重启应用。请机主使用签名时的同一账户登录。
-2. 确认目标应用列表后执行「全部续签」。以「设置 → 查看续签记录」的对应时间和成功状态为准。仅触发快捷指令、网络返回成功、拿到新描述文件均不足以确认安装成功。不要把描述文件续签说成换证书重新签名。
+2. 确认目标应用列表后执行「全部续签」。以「设置 → 查看续签记录」的对应时间和成功状态为准。再长按应用打开「详细信息 → 基本信息」，对照「到期时间」和「上次续签时间」。不要用包内原始日期判断。仅触发快捷指令、网络返回成功、拿到新描述文件均不足以确认安装成功。不要把描述文件续签说成换证书重新签名。
 3. 在 LiveContainer 里运行免 JIT 诊断。已经通过就保留。需要初始化时由机主确认从内置 SideStore 导入自己的证书，避免导出私钥或明文口令。
 4. 按 [SHORTCUTS.md](SHORTCUTS.md) 核对 Wi-Fi 条件和本机的 LiveContainer 续签动作。使用当前版本的 WiFi-Refresh，确认无 VPN、网络切换或其他附加动作。仅在获得同意后设置一条个人自动化，先询问日常时间和锁屏运行偏好。不要添加第二条恢复任务或覆盖已有日程。
-5. 先手动验证。获准后才做锁屏测试，测试时退出镜像。核对新记录和计划时间。网络不可用时说明具体缺少的连接条件，保持机主的 VPN 状态不变。
+5. 机主需要会话提醒时，引导其在内置 SideStore 的「设置 → 会话提醒」发送测试通知，由本人选择通知权限。不要为了测试而退出账户或制造登录失败。收到过期提醒请机主用原账户手动登录，不要自动登录。
+6. 先手动验证。获准后才做锁屏测试，测试时退出镜像。核对新记录和计划时间。网络不可用时说明具体缺少的连接条件，保持机主的 VPN 状态不变。
 
 ## 5. 隐私与交付
 
