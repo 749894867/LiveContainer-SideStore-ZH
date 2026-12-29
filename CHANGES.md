@@ -1,0 +1,42 @@
+# 版本、改动与许可
+
+**v3.8.18-zh.1 · 2026-12-29**  
+独立社区修改。此版本使用 AI 辅助开发、整理和验证。未向上游提交本仓库的改动。
+
+## 来源
+
+构建脚本取得以下固定提交并应用补丁，保留原有版权声明。每个补丁的 `diff --git` 文件头列出修改路径。未修改的依赖仍遵循各自上游许可。
+
+| 项目 | 提交 | 本版差异 |
+| --- | --- | --- |
+| [LiveContainer](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1) | `527ea7e` | [Xcode-compat.patch](Xcode-compat.patch) 调整 iOS 27.3 SDK 的锁函数声明 |
+| [LiveContainer/SideStore](https://github.com/LiveContainer/SideStore/commit/6c257acf15ef95a47759aaf4ff73819d5305d03a) | `6c257ac` | [SideStore.patch](SideStore.patch) 汉化 181 个文件中的界面与提示，并调整连接设置、客户端配置和验证缓存 |
+| [SideSign](https://github.com/SideStore/SideSign/commit/752d1ef602aa792a432ffa1e71646dc1ecf7363c) | `752d1ef` | [SideSign.patch](SideSign.patch) 调整请求头、地址选择与失败处理 |
+| [minimuxer](https://github.com/SideStore/minimuxer/commit/f7799c48a95a09ec4c94a8df58b0a55e0d8bb2bb) | `f7799c4` | 未修改 |
+| [litehook](https://github.com/LiveContainer/litehook/commit/a7e9f599d7f0b3d77008ad62bf10cb10dab6eca9) | `a7e9f59` | 未修改 |
+| [dylibify](https://github.com/LiveContainer/dylibify/commit/5daf713df9fb07724510490c88aa8e00061be14a) | `5daf713` | 本地打包工具，未修改 |
+
+## 登录和网络边界
+
+- `-20970` 相关改动仅在开始与完成登录时声明 SideStore 的名称和应用标识。参考 [SideSign 的相关提案](https://github.com/SideStore/SideSign/pull/15)。
+- `-29004` 相关改动参考 [iloader v2.4.7](https://github.com/nab138/iloader/releases/tag/v2.4.7) 与 [isideload](https://github.com/nab138/isideload/commit/629759e29850991b7af3874f7d3ea26a006b0b4f)。在 Swift 中统一登录请求头、请求正文和双重认证中的客户端字段，保留有效手动值。不内置第三方修复包。不能保证 Apple 接受登录。
+- 两个 SideStore 地址沿用原有 ADI 缓存。jkcoxson 和每个自定义地址使用按来源隔离的缓存。切换服务时可能需要重新验证。未增加批量登录重试或自动撤销证书功能。
+- 内置 Anisette 客户端关闭自动换站、外部目录、设备端认证和 HTTP 重定向。选站范围只影响 Anisette 请求。Apple 登录、开发者服务、软件源和其他应用各自联网。
+- 自定义地址使用可信 TLS 证书的 HTTPS 根地址，允许端口。例如 `https://your-host.example:6969`。不填账户、密码、路径、查询参数或片段。服务需支持 V3 和首次握手的 WebSocket。保存只检查格式，点选并看到勾号才会启用。要编辑或删除当前地址，先选择其他内置地址。删除地址不会清除所有钥匙串数据。
+
+## 验证记录
+
+初始构建环境为 Apple 芯片 Mac、Xcode 27.3、iOS 27.3 SDK 和 ldid 2.1.5。其他版本的工具链尚未全面验证。
+
+- 重新检出六个上游固定提交后，三个补丁可干净应用，重新生成的差异与补丁一致。
+- `check-local.py` 提取实际源码片段，使用离线样例检查请求字段、服务选择、输入校验、缓存隔离和重定向处理。不会提交真实登录。
+- `check-zh.py` 检查本地 IPA 的版本、编译后的中文字符串、界面资源和服务器名称。静态检查不能验证账户可用性。
+- 快捷指令模板从零生成。签名后已回读核对动作、导入问题和空白 VPN 配置。定时与 VPN 绑定需由每部手机单独完成。
+
+## 分发范围
+
+本版发布可审查的修改补丁、构建脚本与通用快捷指令。即使关闭了设备端 Anisette，原构建仍会通过 [AnisetteKit 的依赖配置](https://github.com/mahee96/AnisetteKit/blob/db8b41022697b6c19be8a5f01a1ce834145a2a26/Package.swift) 链接 [Unicorn](https://github.com/mahee96/unicorn/blob/2.1.4-xcf-a53ddc9/COPYING)。本版未能确认整个链接产物的再分发条件，因此暂不发布预编译 IPA。用户可按文档在本机从固定来源构建自用版本。
+
+## 许可
+
+LiveContainer 和 SideStore 的改动、本项目新增的脚本、说明与通用模板按 [AGPL v3](LICENSE) 分发。`SideSign.patch` 按 [SideSign 上游声明](https://github.com/SideStore/SideSign/blob/752d1ef602aa792a432ffa1e71646dc1ecf7363c/README.md#license)适用 [GPL v3](LICENSE-GPL-3.0)。各上游商标、版权和依赖许可归相应权利人所有。
