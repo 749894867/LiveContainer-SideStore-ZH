@@ -5,6 +5,13 @@ import subprocess
 import os
 
 here = Path(__file__).resolve().parent
+package = here / "AnisetteKit"
+manifest = (package / "Package.swift").read_text()
+assert 'binaryTarget' not in manifest and 'path: "Sources"' in manifest
+for file in (package / "Sources").glob("*.swift"):
+    code = file.read_text()
+    assert "import anisette_core" not in code and "UnicornAnisetteDataProvider" not in code
+assert "guard let resolvedProvider = provider, !resolvedProvider.requiresLocalLibraries" in (package / "Sources/AnisetteClient.swift").read_text()
 side = here / "SideStore"
 sign = side / "Dependencies" / "SideSign" / "Sources"
 auth = (sign / "DeveloperPortal/Authentication.swift").read_text()

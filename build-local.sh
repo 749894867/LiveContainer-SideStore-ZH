@@ -18,6 +18,8 @@ case "${1:-all}" in
         }
         fetch_pinned LiveContainer LiveContainer 527ea7ec64b4a2ac9de4016cc7d20969a32e81f1
         fetch_pinned SideStore LiveContainer 6c257acf15ef95a47759aaf4ff73819d5305d03a
+        fetch_pinned AnisetteKit mahee96 db8b41022697b6c19be8a5f01a1ce834145a2a26
+        git -C AnisetteKit apply --whitespace=error "$ROOT/AnisetteKit.patch"
         fetch_pinned dylibify LiveContainer 5daf713df9fb07724510490c88aa8e00061be14a
         git -C LiveContainer apply --whitespace=error "$ROOT/Xcode-compat.patch"
         git -C SideStore apply --whitespace=error "$ROOT/SideStore.patch"
@@ -31,6 +33,8 @@ test "$(git -C SideStore/Dependencies/SideSign rev-parse HEAD)" = 752d1ef602aa79
 test "$(git -C SideStore/Dependencies/minimuxer rev-parse HEAD)" = f7799c48a95a09ec4c94a8df58b0a55e0d8bb2bb
 test "$(git -C LiveContainer/litehook rev-parse HEAD)" = a7e9f599d7f0b3d77008ad62bf10cb10dab6eca9
 test "$(git -C dylibify rev-parse HEAD)" = 5daf713df9fb07724510490c88aa8e00061be14a
+test "$(git -C AnisetteKit rev-parse HEAD)" = db8b41022697b6c19be8a5f01a1ce834145a2a26
+git -C AnisetteKit diff HEAD | cmp - AnisetteKit.patch
 git -C LiveContainer diff HEAD | cmp - Xcode-compat.patch
 git -C dylibify diff --exit-code --quiet HEAD
 git -C SideStore diff --ignore-submodules=all HEAD | cmp - SideStore.patch

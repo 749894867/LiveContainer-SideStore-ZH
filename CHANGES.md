@@ -1,6 +1,6 @@
 # 版本、改动与许可
 
-**v3.8.18-zh.1 · 2026-12-29**  
+**v3.8.18-zh.2 · 2026-12-29**  
 独立社区修改。此版本使用 AI 辅助开发、整理和验证。未向上游提交本仓库的改动。
 
 ## 来源
@@ -9,9 +9,10 @@
 
 | 项目 | 提交 | 本版差异 |
 | --- | --- | --- |
-| [LiveContainer](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1) | `527ea7e` | [Xcode-compat.patch](Xcode-compat.patch) 调整 iOS 27.3 SDK 的锁函数声明 |
-| [LiveContainer/SideStore](https://github.com/LiveContainer/SideStore/commit/6c257acf15ef95a47759aaf4ff73819d5305d03a) | `6c257ac` | [SideStore.patch](SideStore.patch) 汉化 181 个文件中的界面与提示，并调整连接设置、客户端配置和验证缓存 |
-| [SideSign](https://github.com/SideStore/SideSign/commit/752d1ef602aa792a432ffa1e71646dc1ecf7363c) | `752d1ef` | [SideSign.patch](SideSign.patch) 调整请求头、地址选择与失败处理 |
+| [LiveContainer](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1) | `527ea7e` | [Xcode-compat.patch](Xcode-compat.patch) 调整 iOS 27.3 SDK 的锁函数声明，在关于页面增加对应源码与许可链接 |
+| [LiveContainer/SideStore](https://github.com/LiveContainer/SideStore/commit/6c257acf15ef95a47759aaf4ff73819d5305d03a) | `6c257ac` | [SideStore.patch](SideStore.patch) 汉化界面与提示，调整连接设置、客户端配置、验证缓存和依赖锁文件 |
+| [SideSign](https://github.com/SideStore/SideSign/commit/752d1ef602aa792a432ffa1e71646dc1ecf7363c) | `752d1ef` | [SideSign.patch](SideSign.patch) 调整请求头、地址选择、失败处理与本地包依赖 |
+| [AnisetteKit](https://github.com/mahee96/AnisetteKit/commit/db8b41022697b6c19be8a5f01a1ce834145a2a26) | `db8b410` | [AnisetteKit.patch](AnisetteKit.patch) 仅编译远程认证所需 Swift 代码，移除原生模拟器依赖 |
 | [minimuxer](https://github.com/SideStore/minimuxer/commit/f7799c48a95a09ec4c94a8df58b0a55e0d8bb2bb) | `f7799c4` | 未修改 |
 | [litehook](https://github.com/LiveContainer/litehook/commit/a7e9f599d7f0b3d77008ad62bf10cb10dab6eca9) | `a7e9f59` | 未修改 |
 | [dylibify](https://github.com/LiveContainer/dylibify/commit/5daf713df9fb07724510490c88aa8e00061be14a) | `5daf713` | 本地打包工具，未修改 |
@@ -28,15 +29,17 @@
 
 初始构建环境为 Apple 芯片 Mac、Xcode 27.3、iOS 27.3 SDK 和 ldid 2.1.5。其他版本的工具链尚未全面验证。
 
-- 重新检出六个上游固定提交后，三个补丁可干净应用，重新生成的差异与补丁一致。
+- 重新检出七个上游固定提交后，四个补丁可干净应用，重新生成的差异与补丁一致。
 - `check-local.py` 提取实际源码片段，使用离线样例检查请求字段、服务选择、输入校验、缓存隔离和重定向处理。不会提交真实登录。
 - `check-zh.py` 检查本地 IPA 的版本、编译后的中文字符串、界面资源和服务器名称。静态检查不能验证账户可用性。
 - 快捷指令模板从零生成。签名后已回读核对动作。仅检查 Wi-Fi 并请求 LiveContainer 续签，没有 VPN 操作和导入问题。定时需在每部手机上单独创建。
 
 ## 分发范围
 
-本版发布可审查的修改补丁、构建脚本与通用快捷指令。即使关闭了设备端 Anisette，原构建仍会通过 [AnisetteKit 的依赖配置](https://github.com/mahee96/AnisetteKit/blob/db8b41022697b6c19be8a5f01a1ce834145a2a26/Package.swift) 链接 [Unicorn](https://github.com/mahee96/unicorn/blob/2.1.4-xcf-a53ddc9/COPYING)。本版未能确认整个链接产物的再分发条件，因此暂不发布预编译 IPA。用户可按文档在本机从固定来源构建自用版本。
+zh.1 只发布补丁。zh.2 从 AnisetteKit 构建目标中去掉 Unicorn 和原生模拟器核心，禁用本地提供方，保留远程 Anisette。构建日志和新 SideStore 二进制均通过排除检查。除用户主动点开的源码链接外，未为许可说明增加网络访问。没有变更自动续签快捷指令。
+
+同一版本发布页提供未使用个人开发者证书的 IPA、对应源码包及许可说明。详细目录见 [SOURCES.md](SOURCES.md)，许可文本见 [ThirdPartyNotices.txt](ThirdPartyNotices.txt)。本次只做了编译及离线验证，未测试新包的真机登录与续签。
 
 ## 许可
 
-LiveContainer 和 SideStore 的改动、本项目新增的脚本、说明与通用模板按 [AGPL v3](LICENSE) 分发。`SideSign.patch` 按 [SideSign 上游声明](https://github.com/SideStore/SideSign/blob/752d1ef602aa792a432ffa1e71646dc1ecf7363c/README.md#license)适用 [GPL v3](LICENSE-GPL-3.0)。各上游商标、版权和依赖许可归相应权利人所有。
+LiveContainer、SideStore 和 AnisetteKit 的改动、本项目新增的脚本、说明与通用模板按 [AGPL v3](LICENSE) 分发。`SideSign.patch` 按 [SideSign 上游声明](https://github.com/SideStore/SideSign/blob/752d1ef602aa792a432ffa1e71646dc1ecf7363c/README.md#license)适用 [GPL v3](LICENSE-GPL-3.0)。各上游商标、版权和依赖许可归相应权利人所有。

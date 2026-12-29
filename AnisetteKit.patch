@@ -1,0 +1,297 @@
+diff --git a/Package.swift b/Package.swift
+index a28fba2..7473beb 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -9,71 +9,11 @@
+ 
+ import PackageDescription
+ 
+-#if canImport(Darwin)
+-let unicornBinaryTargets: [Target] = [
+-    .binaryTarget(
+-        name: "Unicorn",
+-        url: "https://github.com/mahee96/unicorn/releases/download/2.1.4-xcf-a53ddc9/Unicorn.xcframework.zip#AnisetteKit",
+-        checksum: "52e4ac9e2d704c4941adc2c381df8706aabf673dc843611a90b33ad349d562db"
+-    )
+-]
+-let unicornCoreDependencies: [Target.Dependency] = [
+-    "Unicorn"
+-]
+-let unicornLinkerSettings: [LinkerSetting] = []
+-#else
+-let unicornBinaryTargets: [Target] = []
+-let unicornCoreDependencies: [Target.Dependency] = []
+-let unicornLinkerSettings: [LinkerSetting] = [
+-    .linkedLibrary("unicorn")
+-]
+-#endif
+-
++// Community build 2026-12-29. Only the Swift remote transport is enabled.
+ let package = Package(
+     name: "AnisetteKit",
+-    platforms: [
+-        .iOS(.v15),
+-        .macOS(.v12)
+-    ],
+-    products: [
+-        .library(
+-            name: "AnisetteKit",
+-            targets: ["AnisetteKit"]
+-        )
+-    ],
+-    dependencies: [],
+-    targets: [
+-        .target(
+-            name: "anisette_core",
+-            dependencies: unicornCoreDependencies,
+-            path: "Native",
+-            cSettings: [
+-                .headerSearchPath(".")
+-            ],
+-            linkerSettings: unicornLinkerSettings
+-        ),
+-        .target(
+-            name: "AnisetteKit",
+-            dependencies: [
+-                "anisette_core"
+-            ],
+-            path: ".",
+-            exclude: [
+-                "Package.swift",
+-                "Native", 
+-                "Tests",
+-                "README.md",
+-                "LICENSE"
+-            ],
+-            sources: ["Sources"]
+-        ),
+-        .testTarget(
+-            name: "AnisetteKitTests",
+-            dependencies: [
+-                "AnisetteKit"
+-            ],
+-            path: "Tests"
+-        )
+-    ] + unicornBinaryTargets,
+-    cxxLanguageStandard: .cxx17
++    platforms: [.iOS(.v15), .macOS(.v12)],
++    products: [.library(name: "AnisetteKit", targets: ["AnisetteKit"])],
++    targets: [.target(name: "AnisetteKit", path: "Sources")],
++    swiftLanguageModes: [.v6]
+ )
+diff --git a/Sources/AnisetteClient.swift b/Sources/AnisetteClient.swift
+index 900cc1b..10ac9ce 100644
+--- a/Sources/AnisetteClient.swift
++++ b/Sources/AnisetteClient.swift
+@@ -10,7 +10,7 @@ import Foundation
+ #if canImport(FoundationNetworking)
+ import FoundationNetworking
+ #endif
+-import anisette_core
++// Community build 2026-12-29. Remote provider only.
+ 
+ public enum ProvisioningStorage: Equatable, Sendable {
+     case disk
+@@ -68,35 +68,11 @@ public class AnisetteClient: AnisetteClientProtocol, @unchecked Sendable {
+         self.lookupURL = lookupURL
+         self.requiredLibraries = requiredLibraries
+ 
+-        let resolvedProvider: any AnisetteDataProvider = provider ?? {
+-            #if os(macOS)
+-            return NativeAnisetteDataProvider()
+-            #else
+-            return UnicornAnisetteDataProvider()
+-            #endif
+-        }()
+-        self.provider = resolvedProvider
+-
+-        if resolvedProvider.requiresLocalLibraries {
+-            guard let resolver = libraryDirectoryResolver else {
+-                throw AnisetteError.librariesNotFound(
+-                    reason: "A libraryDirectoryResolver is required for \(type(of: resolvedProvider))."
+-                )
+-            }
+-            let resolvedDir = try resolver()
+-            guard Self.validateLibrariesExist(at: resolvedDir, requiredLibraries: requiredLibraries) else {
+-                let bulletedLibs = requiredLibraries.map { "  • \($0)" }.joined(separator: "\n")
+-                throw AnisetteError.librariesNotFound(
+-                    reason: """
+-                    Required ADI shared libraries could not be found at: \(resolvedDir.path)
+-                    \(bulletedLibs)
+-                    """
+-                )
+-            }
+-            self.libDir = resolvedDir
+-        } else {
+-            self.libDir = try? libraryDirectoryResolver?()
++        guard let resolvedProvider = provider, !resolvedProvider.requiresLocalLibraries else {
++            throw AnisetteError.librariesNotFound(reason: "此版本仅支持远程 Anisette 服务器。")
+         }
++        self.provider = resolvedProvider
++        self.libDir = try? libraryDirectoryResolver?()
+     }
+ 
+     public static func validateLibrariesExist(at directory: URL, requiredLibraries: [String] = AnisetteConstants.Libraries.requiredNames) -> Bool {
+diff --git a/Sources/AnisetteDataProvider.swift b/Sources/AnisetteDataProvider.swift
+index 8a871ac..c19c5d5 100644
+--- a/Sources/AnisetteDataProvider.swift
++++ b/Sources/AnisetteDataProvider.swift
+@@ -7,7 +7,7 @@
+ //
+ 
+ import Foundation
+-import anisette_core
++// Community build 2026-12-29. Remote provider only.
+ 
+ 
+ public protocol AnisetteDataProvider: Sendable {
+@@ -16,113 +16,3 @@ public protocol AnisetteDataProvider: Sendable {
+     func startProvision(libDir: String, provisioningDir: String, identifier: [UInt8], spim: [UInt8]) async throws -> (cpim: Data, session: UInt32)
+     func endProvision(libDir: String, provisioningDir: String, identifier: [UInt8], session: UInt32, ptm: [UInt8], tk: [UInt8]) async throws -> Data
+ }
+-
+-public typealias CStringPointer = UnsafeMutablePointer<CChar>
+-
+-extension AnisetteDataProvider {
+-    func parseHeadersResponse(code: Int32, outPtr: CStringPointer?, providerName: String) throws -> AnisetteDataResponse {
+-        guard let ptr = outPtr else {
+-            throw AnisetteError.loaderFailed(reason: "\(providerName) loader returned nil (code: \(code))")
+-        }
+-        let dict = try parseJSONString(String(cString: ptr))
+-        if let err = dict["error"] {
+-            throw AnisetteError.adiError(code: code, description: err)
+-        }
+-        return try AnisetteDataResponse(from: dict)
+-    }
+-
+-    func parseStartProvisionResponse(code: Int32, outPtr: CStringPointer?, providerName: String) throws -> (cpim: Data, session: UInt32) {
+-        guard let ptr = outPtr else {
+-            throw AnisetteError.loaderFailed(reason: "\(providerName) loader returned nil (code: \(code))")
+-        }
+-        let jsonData = String(cString: ptr).data(using: .utf8)!
+-        guard let dict = try JSONSerialization.jsonObject(with: jsonData) as? [String: Any] else {
+-            throw AnisetteError.invalidResponse(reason: "Bad JSON from start_provision")
+-        }
+-        if let err = dict["error"] as? String {
+-            throw AnisetteError.adiError(code: code, description: err)
+-        }
+-        guard let cpimBase64 = dict["cpim_base64"] as? String,
+-              let cpim = Data(base64Encoded: cpimBase64),
+-              let session = (dict["session"] as? NSNumber)?.uint32Value else 
+-        {
+-            throw AnisetteError.invalidResponse(reason: "Missing/invalid cpim_base64 or session")
+-        }
+-        return (cpim, session)
+-    }
+-
+-    func parseEndProvisionResponse(code: Int32, outPtr: CStringPointer?, providerName: String) throws -> Data {
+-        guard let ptr = outPtr else {
+-            throw AnisetteError.loaderFailed(reason: "\(providerName) loader returned nil (code: \(code))")
+-        }
+-        let dict = try parseJSONString(String(cString: ptr))
+-        if let err = dict["error"] {
+-            throw AnisetteError.adiError(code: code, description: err)
+-        }
+-        guard let adiPbBase64 = dict["adi_pb_base64"], let adiPb = Data(base64Encoded: adiPbBase64) else {
+-            throw AnisetteError.invalidResponse(reason: "Missing/invalid adi_pb_base64")
+-        }
+-        return adiPb
+-    }
+-
+-    private func parseJSONString(_ s: String) throws -> [String: String] {
+-        let data = s.data(using: .utf8)!
+-        return (try JSONSerialization.jsonObject(with: data) as? [String: String]) ?? [:]
+-    }
+-}
+-
+-public struct UnicornAnisetteDataProvider: AnisetteDataProvider {
+-    public var requiresLocalLibraries: Bool { true }
+-
+-    public init() {}
+-
+-    public func getAnisetteHeaders(libDir: String, provisioningDir: String, identifier: [UInt8], adiPb: [UInt8]) throws -> AnisetteDataResponse {
+-        var outPtr: CStringPointer? = nil
+-        let res = get_anisette_headers_uc(libDir, provisioningDir, identifier, adiPb, UInt32(adiPb.count), &outPtr)
+-        defer { if let p = outPtr { free_c_string(p) } }
+-        return try parseHeadersResponse(code: res, outPtr: outPtr, providerName: "Unicorn")
+-    }
+-
+-    public func startProvision(libDir: String, provisioningDir: String, identifier: [UInt8], spim: [UInt8]) throws -> (cpim: Data, session: UInt32) {
+-        var outPtr: CStringPointer? = nil
+-        let res = start_provision_uc(libDir, provisioningDir, identifier, spim, UInt32(spim.count), &outPtr)
+-        defer { if let p = outPtr { free_c_string(p) } }
+-        return try parseStartProvisionResponse(code: res, outPtr: outPtr, providerName: "Unicorn")
+-    }
+-
+-    public func endProvision(libDir: String, provisioningDir: String, identifier: [UInt8], session: UInt32, ptm: [UInt8], tk: [UInt8]) throws -> Data {
+-        var outPtr: CStringPointer? = nil
+-        let res = end_provision_uc(libDir, provisioningDir, identifier, session, ptm, UInt32(ptm.count), tk, UInt32(tk.count), &outPtr)
+-        defer { if let p = outPtr { free_c_string(p) } }
+-        return try parseEndProvisionResponse(code: res, outPtr: outPtr, providerName: "Unicorn")
+-    }
+-}
+-
+-#if os(macOS)
+-public struct NativeAnisetteDataProvider: AnisetteDataProvider {
+-    public var requiresLocalLibraries: Bool { true }
+-
+-    public init() {}
+-
+-    public func getAnisetteHeaders(libDir: String, provisioningDir: String, identifier: [UInt8], adiPb: [UInt8]) throws -> AnisetteDataResponse {
+-        var outPtr: CStringPointer? = nil
+-        let res = get_anisette_headers_c(libDir, provisioningDir, identifier, adiPb, UInt32(adiPb.count), &outPtr)
+-        defer { if let p = outPtr { free_c_string(p) } }
+-        return try parseHeadersResponse(code: res, outPtr: outPtr, providerName: "Native")
+-    }
+-
+-    public func startProvision(libDir: String, provisioningDir: String, identifier: [UInt8], spim: [UInt8]) throws -> (cpim: Data, session: UInt32) {
+-        var outPtr: CStringPointer? = nil
+-        let res = start_provision_c(libDir, provisioningDir, identifier, spim, UInt32(spim.count), &outPtr)
+-        defer { if let p = outPtr { free_c_string(p) } }
+-        return try parseStartProvisionResponse(code: res, outPtr: outPtr, providerName: "Native")
+-    }
+-
+-    public func endProvision(libDir: String, provisioningDir: String, identifier: [UInt8], session: UInt32, ptm: [UInt8], tk: [UInt8]) throws -> Data {
+-        var outPtr: CStringPointer? = nil
+-        let res = end_provision_c(libDir, provisioningDir, identifier, session, ptm, UInt32(ptm.count), tk, UInt32(tk.count), &outPtr)
+-        defer { if let p = outPtr { free_c_string(p) } }
+-        return try parseEndProvisionResponse(code: res, outPtr: outPtr, providerName: "Native")
+-    }
+-}
+-#endif
+diff --git a/Sources/AnisetteKitLogging.swift b/Sources/AnisetteKitLogging.swift
+index 873c4a7..6e71429 100644
+--- a/Sources/AnisetteKitLogging.swift
++++ b/Sources/AnisetteKitLogging.swift
+@@ -7,7 +7,7 @@
+ //
+ 
+ import Foundation
+-import anisette_core
++// Community build 2026-12-29. Remote provider only.
+ 
+ public enum AnisetteKitLogging {
+     private static let lock = NSLock()
+@@ -19,22 +19,6 @@ public enum AnisetteKitLogging {
+ 
+     public static func setLogging(_ enabled: Bool) {
+         lock.withLock { isEnabled = enabled }
+-        anisetteCoreSetLogging(enabled ? 1 : 0)
+-        #if os(Windows)
+-        if enabled {
+-            _putenv("UNICORN_LOG_LEVEL=0xFFFFFFFF")
+-            _putenv("UNICORN_LOG_DETAIL_LEVEL=2")
+-        } else {
+-            _putenv("UNICORN_LOG_LEVEL=0")
+-        }
+-        #else
+-        if enabled {
+-            setenv("UNICORN_LOG_LEVEL", "0xFFFFFFFF", 1)
+-            setenv("UNICORN_LOG_DETAIL_LEVEL", "2", 1)
+-        } else {
+-            setenv("UNICORN_LOG_LEVEL", "0", 1)
+-        }
+-        #endif
+     }
+ }
+ 

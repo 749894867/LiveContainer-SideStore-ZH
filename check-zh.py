@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib,plistlib,sys
 root=Path(__file__).resolve().parent
-path=Path(sys.argv[1]) if len(sys.argv)>1 else root/'LiveContainer+SideStore-3.8.18-zh-Hans-20970-29004-jk-custom.ipa'
+path=Path(sys.argv[1]) if len(sys.argv)>1 else root/'LiveContainer-SideStore-3.8.18-zh.2.ipa'
 app="Payload/LiveContainer.app/"
 side=app+"Frameworks/SideStoreApp.framework/"
 def contains(text,data):
@@ -22,6 +22,12 @@ with ZipFile(path) as ipa:
         assert tag.encode() in data,tag
     for tag in ['SignInFailover','https://ani.jkcoxson.com','anisette.lillq.me','ani.846969.xyz','ani.sidestore.app','ani.sidestore.zip']:
         assert tag.encode() not in data,tag
+    assert not any(marker in data.lower() for marker in (b'unicorn', b'qemu', b'anisette_core'))
+    notices=ipa.read(app+'ThirdPartyNotices.txt')
+    assert notices==(root/'ThirdPartyNotices.txt').read_bytes()
+    source=b'https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2'
+    assert source in notices and source in ipa.read(app+'Frameworks/LiveContainerSwiftUI.framework/LiveContainerSwiftUI')
+    print('PASS source offer, bundled notices, remote-only build')
     labels=['保存自定义地址','自定义服务器地址','删除自定义地址','localAnisette.manualOrigin.v1','HTTPS 根地址（可带端口）','Apple 登录失败（-29004）','Apple 登录失败（-20970）','保留证书并继续','登录和续签只使用你选中的服务器，已关闭自动轮换。mac-ani.jkcoxson.com 由第三方运营，选用后会接收设备认证数据。','你尚未登录。','Anisette 认证服务器','EMProxy (WireGuard) 服务器','已达到证书数量上限','无线局域网已连接']
     for text in labels:
         assert contains(text,data),text

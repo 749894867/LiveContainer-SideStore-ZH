@@ -1,27 +1,37 @@
 # LiveContainer + SideStore 简体中文社区版
 
-基于 **LiveContainer 3.8.18** 和内置 **SideStore 0.7.0**。这里有中文界面补丁、可审核的本地构建脚本，以及一个只负责续签的 iPhone 快捷指令。
+基于 **LiveContainer 3.8.18** 和内置 **SideStore 0.7.0**。下载中文 IPA 后即可用自己的账户签名安装。自动续签快捷指令不会切换 VPN。
+
+**[下载中文 IPA · 3.8.18-zh.2](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/download/v3.8.18-zh.2/LiveContainer-SideStore-3.8.18-zh.2.ipa)**　[发布页与配套源码](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2)　[校验与安装](INSTALL.md)
+
+用 iloader 选择「导入 IPA」，无需自行编译。文件使用临时签名，仍需你自己的开发者身份。
+
+本版 IPA 的 SHA-256（自签前）
+
+```text
+a978d35c7bbf4b636a02d102445684bc784707d04cc66a22f430803ba2ae7e50
+```
 
 **[让 AI 协助安装](#让-ai-协助安装) · [手动安装与免 JIT](INSTALL.md) · [设置自动续签](SHORTCUTS.md) · [改动与来源](CHANGES.md)**
 
 | 你的情况 | 从这里开始 |
 | --- | --- |
 | 已经有能手动续签的合并版 | 直接看[自动续签](SHORTCUTS.md)，不用为了快捷指令重装 |
-| 有 Mac 和完整 Xcode，想装中文版 | [本地构建](#本地构建)，然后在 iloader 里导入自己生成的 IPA |
-| 没有 Mac，或只需要官方版本 | 看 [LiveContainer 官方合并版教程](https://livecontainer.github.io/docs/installation/lc_sidestore)。官方包不含这里的中文改动 |
+| 想自己编译、有完整 Xcode | [本地构建](#本地构建)，然后在 iloader 里导入自己生成的 IPA |
+| 只需要官方版本 | 看 [LiveContainer 官方合并版教程](https://livecontainer.github.io/docs/installation/lc_sidestore)。官方包不含这里的中文改动 |
 
-> 这是独立社区项目。首版提供源码补丁与构建工具，**不提供预编译 IPA**。[依赖说明](CHANGES.md#分发范围)解释了原因。请勿向陌生人发送 Apple 密码、验证码、配对文件或签名证书。
+> 这是独立社区项目。本次发布提供[对应源码](SOURCES.md)和[第三方许可](ThirdPartyNotices.txt)。请勿向陌生人发送 Apple 密码、验证码、配对文件或签名证书。
 
 ## 让 AI 协助安装
 
-把下面整段复制给有本机终端权限的 Codex 或同类助手。它能先检查工具，再按你的选择构建。登录和安全确认需要本人操作。
+把下面整段复制给有本机终端权限的 Codex 或同类助手。它能先检查工具，再协助下载校验或从源码构建。登录和安全确认需要本人操作。
 
 ```text
 请帮我在自己的 iPhone 上安装中文合并版，并配置免 JIT 和 Wi-Fi 自动续签。
 项目地址 https://github.com/749894867/LiveContainer-SideStore-ZH
 先阅读仓库根目录的 AGENTS.md、INSTALL.md 和 SHORTCUTS.md，说明将要运行的脚本和权限。
 先确认是否已经能手动续签。如果能且我只需要快捷指令，直接从快捷指令开始。
-否则先只读检查本机条件，核对源码后在独立目录本地构建，逐项验证。
+否则优先下载本仓库 v3.8.18-zh.2 的 IPA，核对 SHA-256 后用 iloader 导入，不需要重复编译。
 安装、覆盖、系统信任和自动化先征得我同意。只设置续签，不更改我的 VPN。登录与验证由我本人操作。
 不要撤销证书、卸载旧版、上传私密文件或反复尝试登录。最后告诉我哪些步骤已经实际验证。
 ```
@@ -46,7 +56,7 @@ bash quick-start.sh check
 bash quick-start.sh build
 ```
 
-`check` 检查环境和文件摘要。`build` 下载固定版本上游源码和依赖，应用补丁，执行离线检查，编译并打包。**无需在构建阶段输入 Apple 账户或接入手机**。成功后，仓库根目录会生成 `LiveContainer+SideStore-3.8.18-zh-Hans-20970-29004-jk-custom.ipa`。接着按[安装步骤](INSTALL.md)用自己的账户签名。
+`check` 检查环境和文件摘要。`build` 下载固定版本上游源码和依赖，应用补丁，执行离线检查，编译并打包。**无需在构建阶段输入 Apple 账户或接入手机**。成功后，仓库根目录会生成 `LiveContainer-SideStore-3.8.18-zh.2.ipa`。接着按[安装步骤](INSTALL.md)用自己的账户签名。
 
 ## 快捷指令下载
 
@@ -64,7 +74,7 @@ bash quick-start.sh build
 
 ## 验证范围和反馈
 
-在本地连接可用时，曾在锁屏状态下验证「续签所有应用」写入描述文件。也观察到本地隧道未就绪、写入时断开。公开版快捷指令重新生成并通过了签名和动作回读检查，尚未单独完成真机整夜测试，不能保证每天成功。
+zh.2 已通过编译和离线检查，尚未在真机上验证安装、登录和续签。此前版本在本地连接可用时，曾在锁屏状态下验证「续签所有应用」写入描述文件。也观察到本地隧道未就绪、写入时断开。公开版快捷指令重新生成并通过了签名和动作回读检查，尚未单独完成真机整夜测试，不能保证每天成功。
 
 如需反馈，请提供系统大版本、操作步骤、出错阶段和脱敏错误码。**请勿粘贴原始日志、真机截图、邮箱、设备编号、证书、配对文件、VPN 配置或任何凭据**。
 

@@ -8,7 +8,7 @@ stage = Path(tempfile.mkdtemp(prefix="package-",dir=root))
 payload = stage / "Payload"
 app = payload / "LiveContainer.app"
 embedded = app / "Frameworks/SideStoreApp.framework"
-name = "LiveContainer+SideStore-3.8.18-zh-Hans-20970-29004-jk-custom.ipa"
+name = "LiveContainer-SideStore-3.8.18-zh.2.ipa"
 def run(*args, cwd=stage):
     subprocess.run([str(s) for s in args], cwd=cwd, check=True)
 
@@ -31,7 +31,7 @@ def treecopy(source,target):
 
 def zip_payload(folder,out):
     assert not out.exists()
-    run("/usr/bin/zip","-q","-r",out,"Payload","-x","*/._*","*/.DS_Store","__MACOSX/*",cwd=folder)
+    run("/usr/bin/zip","-X","-q","-r",out,"Payload","-x","*/._*","*/.DS_Store","__MACOSX/*",cwd=folder)
     with zipfile.ZipFile(out) as archive:
         assert archive.testzip() is None
         assert len(archive.namelist()) == len(set(archive.namelist()))
@@ -99,6 +99,8 @@ for key in [b'X-Apple-I-SRL-NO',b'X-Apple-I-Client-Bundle-Id',b'X-Apple-Client-A
 for key in [b'SignInFailover',b'https://ani.jkcoxson.com',b'anisette.lillq.me',b'ani.846969.xyz',b'ani.sidestore.app',b'ani.sidestore.zip']:
     assert key not in data, key
 assert len(list((app/'PlugIns').glob('*.appex')))==4
+assert not any(marker in data.lower() for marker in (b"unicorn", b"qemu", b"anisette_core"))
+shutil.copyfile(root/"ThirdPartyNotices.txt",app/"ThirdPartyNotices.txt")
 zip_payload(stage,stage/name)
 print(name,hashlib.sha256((stage/name).read_bytes()).hexdigest())
 os.replace(stage/name,root/name)

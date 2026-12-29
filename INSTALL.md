@@ -1,10 +1,34 @@
-# 从源码到首次续签
+# 下载、自签安装与首次续签
 
 [返回首页](README.md) · [快捷指令](SHORTCUTS.md) · [AI 操作指引](AGENTS.md)
 
 已有可正常手动续签的合并版时，可以直接使用快捷指令。安装前先备份重要应用数据，并保留能正常使用的旧版 IPA。使用不同开发者身份可能导致无法覆盖，或失去原有应用组和钥匙串数据的访问权限。
 
-## 一、构建中文合并版
+## 一、获取中文 IPA
+
+**[下载 LiveContainer-SideStore-3.8.18-zh.2.ipa](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/download/v3.8.18-zh.2/LiveContainer-SideStore-3.8.18-zh.2.ipa)** · [发布页、校验值和源码](https://github.com/749894867/LiveContainer-SideStore-ZH/releases/tag/v3.8.18-zh.2)
+
+下载后先核对 SHA-256。请在文件所在目录执行符合你系统的命令。确认与下面的值相符后直接跳到第二节。文件需要自行签名，不需要把账户或证书发给项目作者。
+
+```text
+a978d35c7bbf4b636a02d102445684bc784707d04cc66a22f430803ba2ae7e50
+```
+
+macOS
+
+```sh
+shasum -a 256 LiveContainer-SideStore-3.8.18-zh.2.ipa
+```
+
+Windows PowerShell
+
+```powershell
+Get-FileHash -Algorithm SHA256 -Path .\LiveContainer-SideStore-3.8.18-zh.2.ipa
+```
+
+核对的是下载时的原文件。自行签名后摘要会改变。若原文件摘要不匹配，请不要安装。此版本移除了未启用的本地认证模拟器，只支持远程 Anisette。首次发布前已执行离线验证，尚未做此包的真机登录和续签测试。
+
+### 可选 · 自行构建
 
 需要 macOS、完整 Xcode 和 iOS SDK、Git、Python 3.9+、`ldid`。在 Xcode 中完成第一次启动和所需组件安装。构建脚本默认使用 `/Applications/Xcode.app`。可在当前终端通过 `DEVELOPER_DIR` 指定其他 Xcode，不必更改系统设置。
 
@@ -18,7 +42,7 @@ bash quick-start.sh build
 - `check` 只做本机检查。缺少工具时先解决提示的第一项。`ldid` 用于打包阶段的临时签名，需加入 `PATH`，参考 [ProcursusTeam/ldid](https://github.com/ProcursusTeam/ldid)。
 - `build` 需联网拉取上游源码和固定依赖。它会运行 `bash build-local.sh checkout` 和 `bash build-local.sh`。首次检出只执行一次。构建失败时可以在本机检查 `logs/` 内的错误，勿将完整日志发到公共平台。
 - 已完整检出但编译中断时，修好依赖后运行 `bash build-local.sh`，然后 `python3 check-zh.py`。如果文件已被修改，先保存自己的工作，再用新目录重建。
-- 成功后生成 `LiveContainer+SideStore-3.8.18-zh-Hans-20970-29004-jk-custom.ipa`。文件仍需使用你自己的开发者身份签名。编译器、SDK 和时间信息可能使重建后的摘要不同。
+- 成功后生成 `LiveContainer-SideStore-3.8.18-zh.2.ipa`。文件仍需使用你自己的开发者身份签名。编译器、SDK 和时间信息可能使重建后的摘要不同。
 
 ## 二、用 iloader 安装自己的 IPA
 
@@ -26,7 +50,7 @@ bash quick-start.sh build
 
 1. 使用 USB 连接已解锁的 iPhone，确认这是自己信任的电脑。在 iloader 中核对目标设备。
 2. 亲自在 iloader 内登录用于自签的 Apple 账户并完成双重认证。保留旧版数据时尽量沿用原签名身份。App Store 的商店账户与自签账户可能不同。
-3. **选择「导入 IPA」并选中本地生成的文件**。预置的合并版安装按钮会下载原版，见 [iloader 的选择逻辑](https://github.com/nab138/iloader/blob/v2.4.8/src/App.tsx#L348-L395)。如需撤销已有证书、卸载或切换团队，先停下来核对。
+3. **选择「导入 IPA」并选中下载并校验过的文件或自行构建的文件**。预置的合并版安装按钮会下载原版，见 [iloader 的选择逻辑](https://github.com/nab138/iloader/blob/v2.4.8/src/App.tsx#L348-L395)。如需撤销已有证书、卸载或切换团队，先停下来核对。
 4. 配对若未自动完成，在 iloader 的配对管理里核对目标设备和 LiveContainer，按提示仅为这一个应用导入。配对文件属于敏感数据。
 5. 根据 iOS 提示，在「设置 → 通用 → VPN 与设备管理」核对并信任自己的开发者。在需要时进入「隐私与安全性 → 开发者模式」，按系统提示重启、解锁和确认。开发者模式会降低部分系统保护，只在理解风险后开启。
 6. 打开 LiveContainer，核对版本、左上角内置 SideStore 入口和中文界面。此社区版与同签名身份的旧版可能共享应用数据和免 JIT 私钥，请先审查来源。

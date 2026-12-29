@@ -1,3 +1,16 @@
+diff --git a/Package.swift b/Package.swift
+index 89695b6..fc9c593 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -35,7 +35,7 @@ let package = Package(
+         .package(url: "https://github.com/mahee96/CodeSignKit.git",   branch: "main"),
+         .package(url: "https://github.com/mahee96/GSACryptoKit.git",  branch: "main"),
+         .package(url: "https://github.com/SideStore/libdeflate",      branch: "master"),
+-        .package(url: "https://github.com/mahee96/AnisetteKit.git",   branch: "main"),
++        .package(path: "../../../AnisetteKit"),
+ 
+ //        .package(name: "CodeSignKit",  path: "../../local/CodeSignKit"),
+ //        .package(name: "GSACryptoKit", path: "../../local/GSACryptoKit"),
 diff --git a/Sources/Anisette/AnisetteDataManager.swift b/Sources/Anisette/AnisetteDataManager.swift
 index 8c64485..ded167a 100644
 --- a/Sources/Anisette/AnisetteDataManager.swift

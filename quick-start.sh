@@ -17,7 +17,7 @@ xcrun --sdk iphoneos --show-sdk-version
 shasum -a 256 -c SHA256SUMS.txt
 echo '环境和文件校验完成。'
 [ "${1:-check}" = build ] || exit 0
-for part in LiveContainer SideStore dylibify; do
+for part in LiveContainer SideStore dylibify AnisetteKit; do
     [ ! -e "$part" ] || die "已有 $part，为防覆盖，首次构建请换到干净目录。已完整 checkout 时可执行 bash build-local.sh。"
 done
 bash build-local.sh checkout
